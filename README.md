@@ -98,5 +98,3 @@ docker compose up --build
 
 - Banco H2 em memória configurado em `application.properties`
 - Cobertura mínima configurada com JaCoCo em `80%`
-# cupom
-# cupom
