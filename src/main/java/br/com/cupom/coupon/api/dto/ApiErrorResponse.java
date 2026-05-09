@@ -1,4 +1,4 @@
-package br.com.cupom.coupon.api;
+package br.com.cupom.coupon.api.dto;
 
 import java.time.OffsetDateTime;
 import java.util.List;

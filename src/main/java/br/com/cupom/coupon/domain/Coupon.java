@@ -4,47 +4,30 @@ import br.com.cupom.coupon.domain.exception.CouponAlreadyDeletedException;
 import br.com.cupom.coupon.domain.exception.InvalidCouponCodeException;
 import br.com.cupom.coupon.domain.exception.InvalidCouponDiscountException;
 import br.com.cupom.coupon.domain.exception.InvalidCouponExpirationDateException;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
-@Entity
-@Table(name = "coupons")
 public class Coupon {
 
     private static final int STANDARD_CODE_LENGTH = 6;
     private static final BigDecimal MINIMUM_DISCOUNT_VALUE = BigDecimal.valueOf(0.5d);
 
-    @Id
     private UUID id;
 
-    @Column(nullable = false, length = STANDARD_CODE_LENGTH)
     private String code;
 
-    @Column(nullable = false, length = 500)
     private String description;
 
-    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal discountValue;
 
-    @Column(nullable = false)
     private OffsetDateTime expirationDate;
 
-    @Column(nullable = false)
     private boolean published;
 
-    @Column(nullable = false)
     private boolean redeemed;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 10)
     private CouponStatus status;
 
     protected Coupon() {
@@ -86,6 +69,28 @@ public class Coupon {
                 published,
                 false,
                 published ? CouponStatus.ACTIVE : CouponStatus.INACTIVE
+        );
+    }
+
+    public static Coupon restore(
+            UUID id,
+            String code,
+            String description,
+            BigDecimal discountValue,
+            OffsetDateTime expirationDate,
+            boolean published,
+            boolean redeemed,
+            CouponStatus status
+    ) {
+        return new Coupon(
+                id,
+                code,
+                description,
+                discountValue,
+                expirationDate,
+                published,
+                redeemed,
+                status
         );
     }
 

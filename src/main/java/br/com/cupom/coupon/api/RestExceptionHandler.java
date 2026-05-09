@@ -1,5 +1,6 @@
 package br.com.cupom.coupon.api;
 
+import br.com.cupom.coupon.api.dto.ApiErrorResponse;
 import br.com.cupom.coupon.domain.exception.CouponAlreadyDeletedException;
 import br.com.cupom.coupon.domain.exception.CouponNotFoundException;
 import br.com.cupom.coupon.domain.exception.InvalidCouponCodeException;

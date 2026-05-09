@@ -1,7 +1,10 @@
 package br.com.cupom.coupon.api;
 
 import br.com.cupom.coupon.application.CouponService;
-import br.com.cupom.coupon.application.CreateCouponCommand;
+import br.com.cupom.coupon.application.command.CreateCouponCommand;
+import br.com.cupom.coupon.api.dto.ApiErrorResponse;
+import br.com.cupom.coupon.api.dto.CouponResponse;
+import br.com.cupom.coupon.api.dto.CreateCouponRequest;
 import br.com.cupom.coupon.domain.Coupon;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;

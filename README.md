@@ -94,6 +94,21 @@ docker compose up --build
 - OpenAPI JSON: `http://localhost:8080/api-docs`
 - H2 Console: `http://localhost:8080/h2-console`
 
+### Como conectar no H2 Console
+
+Com a aplicação em execução, utilize os seguintes parâmetros na tela do H2 Console:
+
+- Driver Class: `org.h2.Driver`
+- JDBC URL: `jdbc:h2:mem:cupomdb`
+- User Name: `sa`
+- Password: deixar em branco
+
+Se necessário, também pode ser usada a URL completa configurada pela aplicação:
+
+```text
+jdbc:h2:mem:cupomdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+```
+
 ## Observações
 
 - Banco H2 em memória configurado em `application.properties`

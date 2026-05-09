@@ -1,4 +1,4 @@
-package br.com.cupom.coupon.application;
+package br.com.cupom.coupon.application.command;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;

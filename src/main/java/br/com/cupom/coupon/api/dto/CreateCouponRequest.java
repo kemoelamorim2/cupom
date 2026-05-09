@@ -1,4 +1,4 @@
-package br.com.cupom.coupon.api;
+package br.com.cupom.coupon.api.dto;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;

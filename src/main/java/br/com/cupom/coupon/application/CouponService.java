@@ -1,5 +1,6 @@
 package br.com.cupom.coupon.application;
 
+import br.com.cupom.coupon.application.command.CreateCouponCommand;
 import br.com.cupom.coupon.domain.Coupon;
 import br.com.cupom.coupon.domain.exception.CouponNotFoundException;
 import java.util.UUID;

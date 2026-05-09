@@ -9,9 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import br.com.cupom.coupon.application.CouponRepository;
 import br.com.cupom.coupon.domain.Coupon;
 import br.com.cupom.coupon.domain.CouponStatus;
+import br.com.cupom.coupon.infra.persistence.CouponEntity;
+import br.com.cupom.coupon.infra.persistence.SpringDataCouponJpaRepository;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -32,11 +33,11 @@ class CouponControllerTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private CouponRepository couponRepository;
+    private SpringDataCouponJpaRepository couponJpaRepository;
 
     @BeforeEach
     void cleanUp() {
-        couponRepository.deleteAll();
+        couponJpaRepository.deleteAll();
     }
 
     @Test
@@ -99,14 +100,36 @@ class CouponControllerTest {
     }
 
     @Test
+    void shouldReturnBadRequestWhenRequiredFieldsAreNull() throws Exception {
+        String requestBody = """
+                {
+                  "code": null,
+                  "description": null,
+                  "discountValue": null,
+                  "expirationDate": null,
+                  "published": false
+                }
+                """;
+
+        mockMvc.perform(post("/coupon")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details", hasItem("code: code is required")))
+                .andExpect(jsonPath("$.details", hasItem("description: description is required")))
+                .andExpect(jsonPath("$.details", hasItem("discountValue: discountValue is required")))
+                .andExpect(jsonPath("$.details", hasItem("expirationDate: expirationDate is required")));
+    }
+
+    @Test
     void shouldReturnCouponById() throws Exception {
-        Coupon coupon = couponRepository.save(Coupon.create(
+        Coupon coupon = couponJpaRepository.save(CouponEntity.fromDomain(Coupon.create(
                 "ABC123",
                 "Discount coupon",
                 BigDecimal.ONE,
                 OffsetDateTime.now().plusDays(2),
                 false
-        ));
+        ))).toDomain();
 
         mockMvc.perform(get("/coupon/{id}", coupon.getId()))
                 .andExpect(status().isOk())
@@ -122,30 +145,32 @@ class CouponControllerTest {
 
     @Test
     void shouldSoftDeleteCoupon() throws Exception {
-        Coupon coupon = couponRepository.save(Coupon.create(
+        Coupon coupon = couponJpaRepository.save(CouponEntity.fromDomain(Coupon.create(
                 "ABC123",
                 "Discount coupon",
                 BigDecimal.ONE,
                 OffsetDateTime.now().plusDays(2),
                 false
-        ));
+        ))).toDomain();
 
         mockMvc.perform(delete("/coupon/{id}", coupon.getId()))
                 .andExpect(status().isNoContent());
 
-        Coupon deletedCoupon = couponRepository.findById(coupon.getId()).orElseThrow();
+        Coupon deletedCoupon = couponJpaRepository.findById(coupon.getId())
+                .orElseThrow()
+                .toDomain();
         Assertions.assertEquals(CouponStatus.DELETED, deletedCoupon.getStatus());
     }
 
     @Test
     void shouldReturnConflictWhenDeletingCouponTwice() throws Exception {
-        Coupon coupon = couponRepository.save(Coupon.create(
+        Coupon coupon = couponJpaRepository.save(CouponEntity.fromDomain(Coupon.create(
                 "ABC123",
                 "Discount coupon",
                 BigDecimal.ONE,
                 OffsetDateTime.now().plusDays(2),
                 false
-        ));
+        ))).toDomain();
 
         mockMvc.perform(delete("/coupon/{id}", coupon.getId()))
                 .andExpect(status().isNoContent());

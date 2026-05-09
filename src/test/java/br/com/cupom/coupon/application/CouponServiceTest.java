@@ -2,38 +2,28 @@ package br.com.cupom.coupon.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
+import br.com.cupom.coupon.application.command.CreateCouponCommand;
 import br.com.cupom.coupon.domain.Coupon;
 import br.com.cupom.coupon.domain.CouponStatus;
 import br.com.cupom.coupon.domain.exception.CouponNotFoundException;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
-@ExtendWith(MockitoExtension.class)
 class CouponServiceTest {
 
-    @Mock
-    private CouponRepository couponRepository;
-
-    @Captor
-    private ArgumentCaptor<Coupon> couponCaptor;
-
+    private InMemoryCouponRepository couponRepository;
     private CouponService couponService;
 
     @BeforeEach
     void setUp() {
+        couponRepository = new InMemoryCouponRepository();
         couponService = new CouponService(couponRepository);
     }
 
@@ -47,27 +37,22 @@ class CouponServiceTest {
                 true
         );
 
-        when(couponRepository.save(org.mockito.ArgumentMatchers.any(Coupon.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
         Coupon savedCoupon = couponService.create(command);
 
-        verify(couponRepository).save(couponCaptor.capture());
-        assertEquals("ABC123", couponCaptor.getValue().getCode());
+        assertEquals("ABC123", savedCoupon.getCode());
         assertEquals(CouponStatus.ACTIVE, savedCoupon.getStatus());
+        assertEquals(savedCoupon, couponRepository.findById(savedCoupon.getId()).orElseThrow());
     }
 
     @Test
     void shouldFindCouponById() {
-        Coupon coupon = Coupon.create(
+        Coupon coupon = couponRepository.save(Coupon.create(
                 "ABC123",
                 "Coupon",
                 BigDecimal.ONE,
                 OffsetDateTime.now().plusDays(1),
                 false
-        );
-
-        when(couponRepository.findById(coupon.getId())).thenReturn(Optional.of(coupon));
+        ));
 
         Coupon foundCoupon = couponService.findById(coupon.getId());
 
@@ -77,27 +62,39 @@ class CouponServiceTest {
     @Test
     void shouldThrowWhenCouponIsNotFound() {
         UUID couponId = UUID.randomUUID();
-        when(couponRepository.findById(couponId)).thenReturn(Optional.empty());
 
         assertThrows(CouponNotFoundException.class, () -> couponService.findById(couponId));
     }
 
     @Test
     void shouldSoftDeleteCoupon() {
-        Coupon coupon = Coupon.create(
+        Coupon coupon = couponRepository.save(Coupon.create(
                 "ABC123",
                 "Coupon",
                 BigDecimal.ONE,
                 OffsetDateTime.now().plusDays(1),
                 false
-        );
-
-        when(couponRepository.findById(coupon.getId())).thenReturn(Optional.of(coupon));
-        when(couponRepository.save(coupon)).thenReturn(coupon);
+        ));
 
         couponService.delete(coupon.getId());
 
-        assertEquals(CouponStatus.DELETED, coupon.getStatus());
-        verify(couponRepository, times(1)).save(coupon);
+        Coupon deletedCoupon = couponRepository.findById(coupon.getId()).orElseThrow();
+        assertEquals(CouponStatus.DELETED, deletedCoupon.getStatus());
+    }
+
+    private static final class InMemoryCouponRepository implements CouponRepository {
+
+        private final Map<UUID, Coupon> coupons = new HashMap<>();
+
+        @Override
+        public Coupon save(Coupon coupon) {
+            coupons.put(coupon.getId(), coupon);
+            return coupon;
+        }
+
+        @Override
+        public Optional<Coupon> findById(UUID couponId) {
+            return Optional.ofNullable(coupons.get(couponId));
+        }
     }
 }

@@ -1,4 +1,4 @@
-package br.com.cupom.coupon.api;
+package br.com.cupom.coupon.api.dto;
 
 import br.com.cupom.coupon.domain.Coupon;
 import br.com.cupom.coupon.domain.CouponStatus;
